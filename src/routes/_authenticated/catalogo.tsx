@@ -294,7 +294,6 @@ function Catalog() {
       ...localHd.filter((hd) => !hdCodes.has(hd.code)),
     ];
   }, [products, localFco]);
-  const categories = useMemo(() => Array.from(new Set(combined.filter((p) => p.active !== false).map((p) => p.categories?.name).filter((n): n is string => typeof n === "string" && n.trim().length > 0))).sort((a, b) => a.localeCompare(b, "pt-BR")), [combined]);
   const categoryCounts = useMemo(() => {
     const eligible = combined.filter((p) => p.active !== false && (manufacturer === "all" || (p.manufacturer ?? "FCO") === manufacturer) && productMatches(p, dq));
     const counts = new Map<string, number>();
@@ -304,6 +303,10 @@ function Catalog() {
     }
     return { total: eligible.length, counts };
   }, [combined, manufacturer, dq]);
+  const categories = useMemo(() => [...categoryCounts.counts.keys()].filter(name => name.trim().length > 0).sort((a,b) => a.localeCompare(b,"pt-BR")), [categoryCounts]);
+  useEffect(() => {
+    if (category !== "all" && !categoryCounts.counts.has(category)) { setCategory("all"); setVehicleBrand("all"); setVehicleModel("all"); setPage(1); }
+  }, [category, categoryCounts]);
   const availableVehicleBrands = useMemo(() => {
     // Uma única passagem pelos produtos elegíveis, sem repetir filtros para cada marca.
     const counts = new Map<string, number>();
@@ -318,18 +321,20 @@ function Catalog() {
   }, [combined, manufacturer, category, dq]);
   const selectedVehicleBrand = useMemo(() => vehicleBrands.find((brand) => brand.name === vehicleBrand), [vehicleBrand]);
   const availableVehicleModels = useMemo(() => {
-    if (vehicleBrand === "all") return [];
+    const modelBrand = vehicleBrand === "all" ? availableVehicleBrands[0]?.name : vehicleBrand;
+    if (!modelBrand) return [];
+    const modelBrandPattern = vehicleBrands.find(brand => brand.name === modelBrand)?.pattern;
     const counts = new Map<string, number>();
     for (const product of combined) {
       if (product.active === false || (manufacturer !== "all" && (product.manufacturer ?? "FCO") !== manufacturer) || (category !== "all" && product.categories?.name !== category) || !productMatches(product, dq)) continue;
       const application = product.application ?? "";
-      if (!selectedVehicleBrand?.pattern.test(application)) continue;
-      for (const model of vehicleModels[vehicleBrand] ?? []) {
+      if (!modelBrandPattern?.test(application)) continue;
+      for (const model of vehicleModels[modelBrand] ?? []) {
         if (mentionsModel(application, model)) counts.set(model, (counts.get(model) ?? 0) + 1);
       }
     }
     return [...counts].map(([name, count]) => ({name, count})).sort((a,b) => a.name.localeCompare(b.name,"pt-BR"));
-  }, [combined, manufacturer, category, dq, vehicleBrand, selectedVehicleBrand]);
+  }, [combined, manufacturer, category, dq, vehicleBrand, availableVehicleBrands]);
   // Primeira marca disponível: usada quando nenhuma marca foi escolhida ainda.
   const firstVehicleBrand = availableVehicleBrands[0]?.name;
 
@@ -449,10 +454,10 @@ function Catalog() {
       </section>
 
       <p className="mb-2 mt-2 border-b border-[#c7d8eb] pb-2 text-sm font-extrabold uppercase tracking-wide text-[#102a52]"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#ffda5a] to-[#d59a05] text-[#09254d] shadow-sm">2</span>CATEGORIA</p><nav className="catalog-category-filters" aria-label="Categorias de peças">
-        <div className="catalog-category-item">
+        {categoryCounts.total > 0 && <div className="catalog-category-item">
           <button type="button" aria-label="Todas as peças" title="Todas as peças" className="category-with-photo relative" aria-pressed={category === "all"} onClick={() => { setCategory("all"); setHasSelectedCategory(true); setPage(1); }}><img src="/images/categorias/todas%20as%20pe%C3%A7as.webp" alt="Todas as peças" loading="eager" decoding="async" className="catalog-category-photo !w-full !h-full !max-w-none !max-h-none !rounded-none !object-contain" /></button>
           <span className="catalog-category-count">{categoryCounts.total} Itens</span>
-        </div>
+        </div>}
         {categories.map((name) => {
           const Icon = categoryIcon(name);
           const photo = categoryPhoto(name);
@@ -491,13 +496,13 @@ function Catalog() {
       </nav>
       {availableVehicleBrands.length > 0 && <section aria-label="Modelos dos veículos" className="mb-4">
         <p className="mb-3 border-b border-[#c7d8eb] pb-2 text-sm font-extrabold uppercase tracking-wide text-[#102a52]"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-[#ffda5a] to-[#d59a05] text-[#09254d] shadow-sm">4</span>VEÍCULO</p>
-        {(vehicleBrand === "all" ? (vehicleModels[availableVehicleBrands[0]?.name ?? ""] ?? []).slice(0,3).map(name => ({name,count:0})) : availableVehicleModels).length ? <div className="flex w-full snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:thin]">
-          {(vehicleBrand === "all" ? (vehicleModels[availableVehicleBrands[0]?.name ?? ""] ?? []).slice(0,3).map(name => ({name,count:0})) : availableVehicleModels).map((model) => <div key={model.name} className="flex w-[calc((100%-20px)/3)] max-w-[120px] shrink-0 snap-start flex-col items-center gap-1">
+        {(vehicleBrand === "all" ? availableVehicleModels.slice(0,3) : availableVehicleModels).length ? <div className="flex w-full snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:thin]">
+          {(vehicleBrand === "all" ? availableVehicleModels.slice(0,3) : availableVehicleModels).map((model) => <div key={model.name} className="flex w-[calc((100%-20px)/3)] max-w-[120px] shrink-0 snap-start flex-col items-center gap-1">
             <button type="button" aria-pressed={vehicleModel === model.name} onClick={() => { if(vehicleBrand === "all") {if(firstVehicleBrand) {setVehicleBrand(firstVehicleBrand);setVehicleModel(model.name);}} else {setVehicleModel(vehicleModel === model.name ? "all" : model.name);} setHasSelectedCategory(true); setPage(1); }} className={`group flex aspect-square w-full flex-col items-center justify-between gap-1 overflow-hidden rounded-xl border-2 bg-[#f1f1f1] px-1 pb-2 pt-1 text-center shadow-[0_4px_10px_rgba(0,51,111,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${vehicleModel === model.name ? "border-[#e8ab16] ring-2 ring-[#ffdc55]" : "border-[#c7d9ed] hover:border-[#d4af37]"}`}>
               <div className="flex h-[84px] w-full items-center justify-center overflow-hidden rounded-lg"><VehicleModelPicture name={model.name} brand={vehicleBrand === "all" ? firstVehicleBrand ?? "" : vehicleBrand} /></div>
               <span className="w-full truncate px-1 text-[12px] font-extrabold leading-tight text-[#102a52]" title={model.name}>{model.name}</span>
             </button>
-            {vehicleBrand !== "all" && <span className="text-center text-[12px] font-bold leading-tight text-[#102a52]">{model.count} peças</span>}
+            <span className="text-center text-[12px] font-bold leading-tight text-[#102a52]">{model.count} peças</span>
           </div>)}
         </div> : <p className="text-xs text-[#102a52]">Nenhum modelo identificado nas aplicações cadastradas para esta marca.</p>}
       </section>}
