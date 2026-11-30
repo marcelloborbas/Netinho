@@ -7553,3 +7553,25 @@ body:has(.catalog-showcase) .catalog-showcase {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+
+/* Home desktop: layout próprio, sem alterar celular/tablet. */
+@media (min-width:1024px) {
+  html body main:has(.netinho-home-refresh), html body .app-shell:has(.netinho-home-refresh) { max-width:none !important; width:100% !important; }
+  html body .netinho-home.netinho-home-refresh { width:100% !important; max-width:none !important; height:auto !important; min-height:100dvh !important; overflow:visible !important; }
+  html body .netinho-home.netinho-home-refresh .netinho-home-refresh-grid {
+    width:calc(100% - 48px) !important; max-width:1440px !important; height:auto !important; max-height:none !important; min-height:0 !important; overflow:visible !important;
+    display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; grid-template-rows:auto auto auto !important; gap:20px !important; padding:20px 0 100px !important; margin:0 auto !important;
+  }
+  html body .netinho-home-refresh .netinho-home-hero { grid-column:1 / -1 !important; grid-row:1 !important; height:clamp(260px,28vw,420px) !important; border-radius:16px !important; overflow:hidden !important; background:#071e3c !important; }
+  html body .netinho-home-refresh .netinho-home-hero > .netinho-hero-photo { object-fit:cover !important; object-position:center !important; }
+  html body .netinho-home-refresh .netinho-home-refresh-grid > section[aria-label="Carrossel de peças em destaque"] { grid-column:1 !important; grid-row:2 !important; height:clamp(240px,25vw,350px) !important; border-radius:14px !important; overflow:hidden !important; background:#f1f1f1 !important; }
+  html body .netinho-home-refresh .netinho-home-refresh-grid > section[aria-label="Carrossel de peças em destaque"] :is(img,video) { object-fit:contain !important; object-position:center !important; width:100% !important; height:100% !important; }
+  html body .netinho-home-refresh .netinho-home-sales { grid-column:2 !important; grid-row:2 !important; height:clamp(240px,25vw,350px) !important; min-width:0 !important; overflow:visible !important; }
+  html body .netinho-home-refresh .netinho-home-brands { grid-column:1 / -1 !important; grid-row:3 !important; min-height:90px !important; }
+  html body .netinho-home-refresh .netinho-home-brands .netinho-brand-marquee img { height:72px !important; max-width:120px !important; object-fit:contain !important; }
+  html body .netinho-home.netinho-home-refresh .mobile-nav { height:76px !important; min-height:76px !important; }
+  html body .netinho-home-refresh .mobile-nav :is(a,button) { font-size:14px !important; }
+  html body .netinho-home-refresh .mobile-nav :is(a,button) svg { width:27px !important; height:27px !important; }
+  html body .netinho-home-refresh .mobile-nav :is(a,button) span { font-size:13px !important; }
+}
