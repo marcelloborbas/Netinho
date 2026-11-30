@@ -516,10 +516,13 @@ function Catalog() {
           {visibleProducts.slice((currentPage - 1) * 24, currentPage * 24).map((p) => <CatalogCard key={p.id} p={p} isFavorite={favorites.includes(p.id)} onToggleFavorite={() => toggleFavorite(p.id)} isCompared={compared.includes(p.id)} onToggleCompare={() => toggleCompare(p.id)} onView={() => recordViewed(p.code)}/>)}
         </ul>
       ) : !isLoading && <div className="surface-card p-10 text-center"><PackageSearch className="mx-auto text-primary" size={36}/><p className="mt-3 font-bold">Nenhuma peça encontrada.</p><button type="button" className="mt-3 underline" onClick={() => { setCategory("all"); setHasSelectedCategory(true); setPage(1); }}>Mostrar todas</button></div>)}
-      {showProducts && pageCount > 1 && <nav aria-label="Páginas do catálogo" className="flex items-center justify-center gap-4 pb-5">
+      {showProducts && pageCount > 1 && <nav aria-label="Páginas do catálogo" className="flex flex-col items-center gap-2 pb-5">
+        <div className="flex items-center justify-center gap-4">
         <button type="button" disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl border border-[#a7c1e5] bg-[#eaf2ff] px-4 py-3 font-bold text-[#102a52] disabled:opacity-40">Anterior</button>
         <span className="text-sm font-bold">{currentPage} de {pageCount}</span>
         <button type="button" disabled={currentPage === pageCount} onClick={() => { setPage(currentPage + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl border border-[#a7c1e5] bg-[#eaf2ff] px-4 py-3 font-bold text-[#102a52] disabled:opacity-40">Próxima</button>
+        </div>
+        <p aria-live="polite" className="rounded-lg bg-[#102a52] px-4 py-2 text-center text-sm font-extrabold text-[#39FF14]">{Math.min(24, visibleProducts.length - (currentPage - 1) * 24)} {Math.min(24, visibleProducts.length - (currentPage - 1) * 24) === 1 ? "peça nesta página" : "peças nesta página"}</p>
       </nav>}
     </div>
   );
