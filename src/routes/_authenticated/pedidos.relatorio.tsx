@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { accessQuery } from "@/lib/access";
 import { brl } from "@/lib/brand";
 import { ArrowLeft, FileText, TrendingUp, BarChart3, ShoppingCart, Users, Coins, ClipboardList, CalendarDays, CircleCheck, Percent } from "lucide-react";
 
@@ -34,13 +35,16 @@ async function loadMonth(year: number, month: number): Promise<OrderRow[]> {
   const end = new Date(Date.UTC(year, month, 1) + 86400000).toISOString();
   const {data:auth,error:authError}=await supabase.auth.getUser();
   if(authError||!auth.user) throw authError ?? new Error("Faça login para consultar suas vendas.");
+  const {data: admin, error: adminError} = await supabase.rpc("is_admin");
+  if (adminError) throw adminError;
   const rows: OrderRow[] = [];
   for (let from = 0; ; from += 500) {
-    const { data, error } = await supabase.from("orders")
+    let query = supabase.from("orders")
       .select("id,seller_id,number,created_at,total,kind,status,customer_snapshot")
-      .eq("seller_id",auth.user.id)
       .gte("created_at", start).lt("created_at", end)
       .order("created_at", { ascending: false }).range(from, from + 499);
+    if (!admin) query = query.eq("seller_id", auth.user.id);
+    const {data,error} = await query;
     if (error) throw error;
     rows.push(...(data ?? []) as OrderRow[]);
     if (!data || data.length < 500) break;
@@ -52,6 +56,8 @@ async function loadMonth(year: number, month: number): Promise<OrderRow[]> {
 }
 
 export function MonthlySalesReport({ embedded = false }: { embedded?: boolean } = {}) {
+  const {data: access} = useQuery(accessQuery);
+  const {data: identity} = useQuery({queryKey:["sales-report-identity"],queryFn:async()=>{const {data,error}=await supabase.auth.getUser();if(error||!data.user)throw error??new Error("Sem login");return data.user.id;},staleTime:0});
   const today = new Date();
   const brasil = brazilMonth(today);
   const [year, setYear] = useState(Number(brasil.slice(0, 4)));
@@ -63,10 +69,11 @@ export function MonthlySalesReport({ embedded = false }: { embedded?: boolean } 
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
   const { data = [], isLoading, isError, refetch } = useQuery({
-    queryKey: ["sales-monthly-report", year, month],
+    queryKey: ["sales-monthly-report", identity, access?.level, year, month],
+    enabled: !!identity && !!access,
     queryFn: () => loadMonth(year, month),
   });
-  const {data:commissionRate, isError:commissionError}=useQuery({queryKey:["my-sales-commission"],queryFn:async()=>{const {data:auth,error:authError}=await supabase.auth.getUser();if(authError||!auth.user)throw authError??new Error("Sem login");const {data,error}=await supabase.from("salesperson_commission_rates" as never).select("rate").eq("user_id",auth.user.id).maybeSingle();if(error)throw error;const savedRate=(data as {rate:number}|null)?.rate;if(savedRate!=null)return savedRate;const {data:profile,error:profileError}=await supabase.from("profiles").select("site_role").eq("id",auth.user.id).maybeSingle();if(profileError)throw profileError;return profile?.site_role==="Administrador"?3.5:null;}});
+  const {data:commissionRate, isError:commissionError}=useQuery({queryKey:["my-sales-commission",identity],enabled:!!identity,queryFn:async()=>{const {data:auth,error:authError}=await supabase.auth.getUser();if(authError||!auth.user)throw authError??new Error("Sem login");const {data,error}=await supabase.from("salesperson_commission_rates" as never).select("rate").eq("user_id",auth.user.id).maybeSingle();if(error)throw error;const savedRate=(data as {rate:number}|null)?.rate;if(savedRate!=null)return savedRate;const {data:profile,error:profileError}=await supabase.from("profiles").select("site_role").eq("id",auth.user.id).maybeSingle();if(profileError)throw profileError;return profile?.site_role==="Administrador"?3.5:null;}});
   const { customers } = useMemo(() => {
     const groups = new Map<string, { name: string; total: number; orders: OrderRow[] }>();
     for (const order of data) {
@@ -87,7 +94,8 @@ export function MonthlySalesReport({ embedded = false }: { embedded?: boolean } 
     return {year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, label: (MONTHS[date.getUTCMonth()] ?? "").slice(0, 3)};
   }), [year, month]);
   const {data: history = [], isLoading: historyLoading, isError: historyError} = useQuery({
-    queryKey: ["my-sales-history", year, month, selectedClient],
+    queryKey: ["my-sales-history", identity, access?.level, year, month, selectedClient],
+    enabled: !!identity && !!access,
     queryFn: async () => Promise.all(historyMonths.map(async (period) => {
       const orders = await loadMonth(period.year, period.month);
       const valid = orders.filter(o => { if (o.kind === "orcamento" || o.status === "cancelled") return false; if (selectedClient === "todos") return true; const snap = (o.customer_snapshot ?? {}) as {id?:string; document?:string; trade_name?:string; company_name?:string}; const name = (snap.trade_name || snap.company_name || "Cliente não identificado").trim(); return (snap.id || snap.document || name.toLocaleLowerCase("pt-BR")) === selectedClient; });
