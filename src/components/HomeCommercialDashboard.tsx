@@ -246,11 +246,11 @@ function SalesChart({ periods }: { periods: DashboardData["periods"] }) {
 const panelTitle = "text-lg font-black leading-tight sm:text-xl lg:text-2xl";
 
 function SalesSummary() {
-  const { data, isPending, isError, isAdmin } = useHomeDashboard();
+  const { data, isPending, isError } = useHomeDashboard();
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
       <h3 className={cn(panelTitle, "block text-center text-[#102a52]")}>
-        {isAdmin ? "Evolução das Vendas" : "Minhas Vendas"} <span className="text-base font-bold text-gold-deep sm:text-lg">· últimos 3 meses</span>
+        Minhas vendas <span className="text-base font-bold text-gold-deep sm:text-lg">· últimos 3 meses</span>
       </h3>
       {isPending ? (
         <p role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">
@@ -270,8 +270,8 @@ function SalesSummary() {
 
 /** Painel inicial dedicado à evolução, sem abas de Vendas e Pedidos. */
 export function HomeSalesPanel({ className }: { className?: string }) {
-  return <section className={cn("relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-2.5 text-navy shadow-home-card lg:p-3",className)} aria-label="Evolução das vendas">
+  return <section className={cn("relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card p-2.5 text-navy shadow-home-card lg:p-3",className)} aria-label="Minhas vendas">
     <SalesSummary />
-    <Link to="/admin" search={{ secao: "vendas" }} aria-label="Abrir página de evolução das vendas" className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d4af37]" />
+    <Link to="/pedidos" aria-label="Abrir Minhas vendas" className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d4af37]" />
   </section>;
 }
