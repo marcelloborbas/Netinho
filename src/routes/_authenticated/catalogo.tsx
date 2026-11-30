@@ -28,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/catalogo")({
 type CatalogProduct = Product & { localOnly?: boolean };
 type VehicleBrand = { name: string; pattern: RegExp; slug: string; color: string };
 const vehicleBrands: VehicleBrand[] = [
+  { name: "Audi", pattern: /\baudi\b/i, slug: "audi", color: "000000" },
   { name: "Volkswagen", pattern: /\bvolkswagen\b|\bvw\b|\bgol\b|\bfox\b|\bpolo\b|\bvoyage\b|\bsaveiro\b/i, slug: "volkswagen", color: "001E50" },
   { name: "Fiat", pattern: /\bfiat\b|\bpalio\b|\buno\b|\bstrada\b|\bargo\b|\bmobi\b/i, slug: "fiat", color: "941711" },
   { name: "Chevrolet", pattern: /\bchevrolet\b|\bchevy\b|\b(onix|ônix|corsa|celta|prisma|spin|s10|classic|cruze|tracker|montana|astra|agile|blazer|camaro|captiva|cobalt|equinox|meriva|omega|sonic|vectra|zafira)\b/i, slug: "chevrolet", color: "D1A24A" },
@@ -114,6 +115,7 @@ function VehicleModelIllustration({ name }: { name: string }) {
 }
 
 const catalogBrandLogoFiles: Record<string, string> = {
+  audi: "audi.webp",
   volkswagen: "volkswagen-3d.webp",
   fiat: "fiat-3d.webp",
   chevrolet: "chevrolet-3d.webp",
@@ -476,7 +478,7 @@ function Catalog() {
               className={`group relative block aspect-square w-full overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:border-[#d4af37] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${selected ? "border-[#d4af37] ring-2 ring-[#d4af37]/50" : "border-[#d9dee6]"}`}
             >
               <img
-                src={`/images/montadoras/${brand.slug === "mercedes" ? "mercedes-benz" : brand.slug}.webp`}
+                src={brand.slug === "audi" ? "/images/logos-montadoras/audi.webp" : `/images/montadoras/${brand.slug === "mercedes" ? "mercedes-benz" : brand.slug}.webp`}
                 alt={brand.name}
                 loading="lazy"
                 decoding="async"
