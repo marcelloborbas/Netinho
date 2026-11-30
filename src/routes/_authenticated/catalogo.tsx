@@ -483,11 +483,11 @@ function Catalog() {
               className={`group relative block aspect-square w-full overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-200 hover:border-[#d4af37] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${selected ? "border-[#d4af37] ring-2 ring-[#d4af37]/50" : "border-[#d9dee6]"}`}
             >
               <img
-                src={brand.slug === "audi" ? "/images/logos-montadoras/audi.webp" : `/images/montadoras/${brand.slug === "mercedes" ? "mercedes-benz" : brand.slug}.webp`}
+                src={catalogBrandLogoFiles[brand.slug] ? `/images/logos-montadoras/${catalogBrandLogoFiles[brand.slug]}` : `https://cdn.simpleicons.org/${brand.slug}/${brand.color}`}
                 alt={brand.name}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 h-full w-full object-contain object-center p-3 transition-transform duration-300 group-hover:scale-105"
               />
             </button>
             <span className="text-center text-[12px] font-extrabold leading-tight text-[#102a52]">{brand.count} peças</span>
