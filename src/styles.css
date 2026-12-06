@@ -7602,3 +7602,27 @@ body:has(.catalog-showcase) .catalog-showcase {
  html body .netinho-home.netinho-home-refresh .mobile-nav :is(a,button) span {font-size:15px !important;}
  html body .netinho-home.netinho-home-refresh .mobile-nav :is(a,button) svg {width:30px !important;height:30px !important;}
 }
+
+/* Saudação desktop: enquadramento da arte e tarja única na parte inferior. */
+@media (min-width:1024px) {
+ html body .netinho-home.netinho-home-refresh > main.netinho-home-refresh-grid > .netinho-home-hero {
+  height:clamp(300px,26vw,400px) !important;
+ }
+ html body .netinho-home.netinho-home-refresh .netinho-home-hero > .netinho-hero-photo {
+  object-fit:cover !important; object-position:center 12% !important;
+ }
+ html body .netinho-home.netinho-home-refresh .netinho-home-hero-content {
+  display:flex !important; flex-direction:column !important; justify-content:flex-end !important;
+  align-items:stretch !important; padding:0 !important; gap:0 !important;
+ }
+ html body .netinho-home.netinho-home-refresh .netinho-home-hero-content::before {
+  content:none !important;
+ }
+ html body .netinho-home.netinho-home-refresh .netinho-home-hero-content > .netinho-home-hero-copy {
+  flex:0 0 auto !important; width:100% !important; min-height:0 !important; height:auto !important;
+  margin:0 !important; padding:16px 32px 18px !important; transform:none !important;
+  align-self:stretch !important; align-items:flex-start !important; justify-content:center !important;
+  background:linear-gradient(90deg,rgba(5,22,48,.84),rgba(5,22,48,.52)) !important;
+  border-radius:0 !important; text-shadow:0 1px 3px rgba(0,0,0,.65) !important;
+ }
+}
