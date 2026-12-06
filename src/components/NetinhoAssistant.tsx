@@ -130,9 +130,8 @@ export function NetinhoAssistant() {
     setOpen(false);
     return () => { window.speechSynthesis?.cancel(); loginAudioRef.current?.pause(); };
   }, [pathname, isAuth]);
-  if (/^\/callback(\/|$)/.test(pathname)) return null;
   // As ajudas das páginas internas ficam desativadas até a nova gravação.
-  if (!isAuth) return null;
+  const hidden = /^\/callback(\/|$)/.test(pathname) || !isAuth;
   const hint = hints.find((item) => item.match.test(pathname));
   const greeting = pathname === "/" ? "Clicando na sua foto, você pode baixar seu cartão de visita, catálogos, flyers, formulários e outros, através do ícone de downloads.\n\nE lembre-se! Para fazer pedidos e vendas, você precisa ter status de Vendedor ou Representante.\n\nUse os atalhos do rodapé para navegar com mais facilidade.\n\nE se precisar de ajuda, é só clicar no WhatsApp, logo acima da sua foto." : hint?.message ?? "Use as opções desta página conforme as permissões do seu perfil. Se precisar de acesso adicional, solicite ao administrador.";
   const speechRefLatest = useRef<() => void>(() => {});
@@ -190,7 +189,7 @@ export function NetinhoAssistant() {
   const highlightedText = highlighted.map(part => <span key={part.key} className={part.highlighted ? "lia-spoken-word lia-spoken-word-active" : part.read ? "lia-spoken-word lia-spoken-word-read" : "lia-spoken-word"}>{part.text}</span>);
   speechRefLatest.current = speak;
   useEffect(() => {
-    if (isAuth) return;
+    if (isAuth || hidden) return;
     const showHelp = () => {
       // Ignora disparos duplicados do mesmo clique no menu Ajuda.
       if (helpRequestInProgress.current) return;
@@ -201,7 +200,8 @@ export function NetinhoAssistant() {
     };
     window.addEventListener("netinho:lia-help", showHelp);
     return () => window.removeEventListener("netinho:lia-help", showHelp);
-  }, [isAuth]);
+  }, [isAuth, hidden]);
+  if (hidden) return null;
   return <aside className={`netinho-assistant${!isAuth ? " netinho-assistant-menu-help" : ""}${/catalogo|catálogo/.test(pathname) ? " netinho-assistant-catalog" : ""}${isAuth ? " netinho-assistant-auth" : ""}${pathname === "/" ? " netinho-assistant-home" : ""}${position && !fixedAtFooter ? " netinho-assistant-moved" : ""}`} style={({ "--lia-footer-offset": `${footerOffset}px`, "--lia-cover-offset": `${coverOffset ?? footerOffset}px`, "--lia-login-cover-offset": `${loginCoverOffset}px` } as CSSProperties)} aria-label="Assistente de navegação LIA">
     {open && (isAuth ? <div className="netinho-assistant-panel" role="dialog" aria-label="Ajuda da LIA">
       <div className="netinho-assistant-head"><strong className={isAuth ? "text-[#facc15] uppercase" : ""}>{isAuth ? "COMO ACESSAR O SITE" : (hint?.title ?? "Ajuda")}</strong><div>

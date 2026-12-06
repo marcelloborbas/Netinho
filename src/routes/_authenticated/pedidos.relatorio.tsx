@@ -35,7 +35,7 @@ async function loadMonth(year: number, month: number): Promise<OrderRow[]> {
   const end = new Date(Date.UTC(year, month, 1) + 86400000).toISOString();
   const {data:auth,error:authError}=await supabase.auth.getUser();
   if(authError||!auth.user) throw authError ?? new Error("Faça login para consultar suas vendas.");
-  const {data: admin, error: adminError} = await supabase.rpc("is_admin");
+  const {data: admin, error: adminError} = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
   if (adminError) throw adminError;
   const rows: OrderRow[] = [];
   for (let from = 0; ; from += 500) {
