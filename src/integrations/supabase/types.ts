@@ -23,6 +23,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -48,6 +49,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           rate: number
           representative_id: string
@@ -87,6 +89,7 @@ export type Database = {
           street_address: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address_number?: string
           city?: string
@@ -140,6 +143,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -169,6 +173,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           max_discount_pct?: number
@@ -209,6 +214,7 @@ export type Database = {
           trade_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           buyer?: string | null
@@ -277,6 +283,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           application?: string
           category?: string
@@ -330,7 +337,7 @@ export type Database = {
           carrier: string | null
           created_at: string
           customer_id: string | null
-          customer_snapshot: Json
+          customer_snapshot: NonNullable<Json>
           delivery: string | null
           id: string
           item_count: number
@@ -344,12 +351,13 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer?: string | null
           carrier?: string | null
           created_at?: string
           customer_id?: string | null
-          customer_snapshot?: Json
+          customer_snapshot?: NonNullable<Json>
           delivery?: string | null
           id?: string
           item_count?: number
@@ -368,7 +376,7 @@ export type Database = {
           carrier?: string | null
           created_at?: string
           customer_id?: string | null
-          customer_snapshot?: Json
+          customer_snapshot?: NonNullable<Json>
           delivery?: string | null
           id?: string
           item_count?: number
@@ -400,6 +408,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city_base?: string
           map_url?: string
@@ -427,6 +436,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
+          ipi_percent: number | null
           manufacturer: string
           price_30: number | null
           price_30_45_60: number | null
@@ -438,6 +448,7 @@ export type Database = {
           stock: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           application?: string
@@ -448,6 +459,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          ipi_percent?: number | null
           manufacturer?: string
           price_30?: number | null
           price_30_45_60?: number | null
@@ -455,7 +467,7 @@ export type Database = {
           price_cash?: number | null
           price_note?: string | null
           refs?: string
-          search_text?: string | null
+          search_text?: never
           stock?: number
           updated_at?: string
         }
@@ -469,6 +481,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          ipi_percent?: number | null
           manufacturer?: string
           price_30?: number | null
           price_30_45_60?: number | null
@@ -476,7 +489,7 @@ export type Database = {
           price_cash?: number | null
           price_note?: string | null
           refs?: string
-          search_text?: string | null
+          search_text?: never
           stock?: number
           updated_at?: string
         }
@@ -512,6 +525,7 @@ export type Database = {
           stock: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           application?: string | null
@@ -571,6 +585,7 @@ export type Database = {
           territory_uf: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_active?: boolean
           attribution?: string
@@ -615,6 +630,7 @@ export type Database = {
           representative_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ddds?: string
           representative_id: string
@@ -640,6 +656,7 @@ export type Database = {
           street_address: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           cpf?: string | null
@@ -683,6 +700,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           email?: string | null
           full_name: string
@@ -708,6 +726,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           rate: number
           updated_at?: string
@@ -738,6 +757,7 @@ export type Database = {
           rate: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           manufacturer: string
           order_id: string
@@ -768,6 +788,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -785,7 +806,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      access_context: { Args: never; Returns: Json }
+      access_context: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_commercial_representative_commission: {
         Args: { p_rate: number; p_representative: string }
         Returns: undefined
@@ -810,13 +831,16 @@ export type Database = {
         Args: { p_rate: number; p_user: string }
         Returns: undefined
       }
-      admin_supplier_commissions: { Args: never; Returns: Json }
+      admin_supplier_commissions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_update_person_contact: {
         Args: { p_name: string; p_phone: string; p_user: string }
         Returns: undefined
       }
-      can_sell: { Args: never; Returns: boolean }
-      catalog_products: { Args: never; Returns: Json }
+      can_sell: { Args: Record<PropertyKey, never>; Returns: boolean }
+      catalog_products: { Args: Record<PropertyKey, never>; Returns: Json }
       create_order: { Args: { payload: Json }; Returns: string }
       customer_order_minimum: { Args: { class: number }; Returns: number }
       has_role: {
@@ -826,9 +850,13 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_active_commercial_representative: { Args: never; Returns: boolean }
+      is_active_commercial_representative: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_public_representatives: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           city: string
           full_name: string
@@ -839,7 +867,10 @@ export type Database = {
           uf: string
         }[]
       }
-      order_discount_limit: { Args: never; Returns: number }
+      order_discount_limit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       save_supplier_commission: {
         Args: {
           p_manufacturer: string
