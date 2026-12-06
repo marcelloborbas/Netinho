@@ -7594,10 +7594,6 @@ body:has(.catalog-showcase) .catalog-showcase {
 /* Home desktop: preservar topo da arte, banners completos e sete marcas por faixa. */
 @media (min-width:1024px) {
  html body .netinho-home.netinho-home-refresh > main.netinho-home-refresh-grid {gap:16px !important;padding-top:16px !important;padding-bottom:100px !important;}
- html body .netinho-home.netinho-home-refresh > main.netinho-home-refresh-grid > .netinho-home-hero {height:clamp(220px,19vw,300px) !important;}
- html body .netinho-home.netinho-home-refresh .netinho-home-hero > .netinho-hero-photo {object-position:center top !important;}
- html body .netinho-home.netinho-home-refresh .netinho-home-hero-copy {padding:12px 28px !important;min-height:0 !important;height:auto !important;background:transparent !important;}
- html body .netinho-home.netinho-home-refresh .netinho-home-hero-content::before {height:112px !important;background:rgba(7,25,48,.48) !important;}
  html body .netinho-home.netinho-home-refresh > main.netinho-home-refresh-grid > section[aria-label="Carrossel de peças em destaque"] {background:#f1f1f1 !important;}
  html body .netinho-home.netinho-home-refresh > main.netinho-home-refresh-grid > section[aria-label="Carrossel de peças em destaque"] :is(img,video) {object-fit:contain !important;object-position:center !important;}
  html body .netinho-home.netinho-home-refresh .netinho-brand-marquee {width:calc(3600% / 7) !important;}
