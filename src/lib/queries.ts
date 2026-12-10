@@ -153,6 +153,14 @@ function normalizeProductSearch(value: string) {
 
 export function productMatches(p: Product, q: string) {
   if (!q.trim()) return true;
+  // Referências comerciais: aceitar códigos com ou sem pontos, espaços e hífens.
+  // Não confundir uma referência de catálogo com homologação técnica.
+  const compact = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const code = compact(q);
+  if (code.length >= 3 && /\d/.test(code)) {
+    const refs = [p.code, ...(p.refs ?? "").split(/[\/;,|·\n]+/)];
+    if (refs.some(ref => compact(ref).includes(code))) return true;
+  }
   const terms = normalizeProductSearch(q).split(/\s+/).filter(Boolean);
   const source = [p.code, p.application, p.refs, p.categories?.name, p.manufacturer, p.search_text]
     .filter(Boolean)
