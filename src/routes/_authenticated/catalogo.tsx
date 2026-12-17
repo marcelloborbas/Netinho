@@ -31,6 +31,17 @@ type CatalogProduct = Product & { localOnly?: boolean };
 // Exibir somente referências que continuam cadastradas na própria peça FCO.
 // Origem: revisão fco_cross_references (2026-12-17).
 type IdentifiedReference = { brand: "LuK" | "Sachs"; code: string };
+const referenceBrandLogos: Record<IdentifiedReference["brand"], string> = {
+  // Logos documentadas nos arquivos de marca de Schaeffler e ZF, via Wikimedia Commons.
+  LuK: "https://upload.wikimedia.org/wikipedia/commons/9/9f/LuK_logo.svg",
+  Sachs: "https://upload.wikimedia.org/wikipedia/commons/8/83/ZF_Sachs_logo.svg",
+};
+function ReferenceBrandLogo({ brand }: { brand: IdentifiedReference["brand"] }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className={brand === "LuK" ? "rounded bg-[#ffda00] px-2 py-0.5 font-black text-black" : "rounded bg-[#102a52] px-2 py-0.5 font-black text-white"}>{brand}</span>;
+  return <img src={referenceBrandLogos[brand]} alt={brand} referrerPolicy="no-referrer" loading="lazy" decoding="async" onError={() => setFailed(true)} className="h-7 w-[64px] max-w-full object-contain" />;
+}
+
 const identifiedReferences: Record<string, IdentifiedReference[]> = {
   "FCKE002": [
     {
@@ -742,7 +753,7 @@ function CatalogCard({ p, isFavorite, onToggleFavorite, isCompared, onToggleComp
     </div>}
     <div className="catalog-card-info catalog-card-glossy-content flex min-w-0 flex-col gap-2 px-1 py-0.5">
        <div className="catalog-card-top-actions flex min-w-0 items-start justify-between gap-2">
-         <div className="catalog-card-brand-logos flex min-w-0 flex-1 items-center gap-2"><div className="catalog-card-montadora-logo min-w-0"><VehicleBrandIcons application={p.application} /></div>{brand.trim().toUpperCase() === "FCO" && <div className="flex min-w-0 flex-col items-center gap-1"><img src="/images/brands/FCO_logo_web.webp" alt="FCO Automotive" width={300} height={165} className="catalog-card-fco-original-logo" loading="lazy" decoding="async" /><span className="break-all text-xs font-bold text-[#102a52]">{p.code}</span>{getIdentifiedReferences(p).map(ref => <span key={ref.brand + ref.code} title="Marca da referência identificada; confirme a aplicação com o fabricante." className="flex min-w-0 flex-col items-center text-center text-xs font-bold text-[#102a52]"><span className={ref.brand === "LuK" ? "rounded bg-[#ffda00] px-2 py-0.5 font-black text-black" : "rounded bg-[#102a52] px-2 py-0.5 font-black text-white"}>{ref.brand}</span><span className="break-all">{ref.code}</span><span className="text-[10px] leading-tight font-medium">Confirme aplicação</span></span>)}</div>}</div>
+         <div className="catalog-card-brand-logos flex min-w-0 flex-1 items-center gap-2"><div className="catalog-card-montadora-logo min-w-0"><VehicleBrandIcons application={p.application} /></div>{brand.trim().toUpperCase() === "FCO" && <div className="flex min-w-0 flex-col items-center gap-1"><img src="/images/brands/FCO_logo_web.webp" alt="FCO Automotive" width={300} height={165} className="catalog-card-fco-original-logo" loading="lazy" decoding="async" />{getIdentifiedReferences(p).map(ref => <span key={ref.brand + ref.code} title="Marca da referência identificada; confirme a aplicação com o fabricante." className="flex min-w-0 flex-col items-center text-center text-xs font-bold text-[#102a52]"><ReferenceBrandLogo brand={ref.brand} /><span className="break-all">{ref.code}</span><span className="text-[10px] leading-tight font-medium">Confirme aplicação</span></span>)}</div>}</div>
          <button type="button" disabled={!canSell} aria-label={`Ver ficha técnica da peça ${p.code}`} title="Ficha técnica" aria-expanded={canSell && details} onClick={() => { if (!canSell) return; if (!details) onView(); setDetails(!details); }} className={`catalog-card-icon-button catalog-card-glossy-ficha flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${canSell ? "border-[#102a52] bg-[#102a52] text-white" : "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-400"}`}><ClipboardList size={21} aria-hidden="true" /></button>
        </div>
        <div className="catalog-card-price-area mt-auto min-w-0">
