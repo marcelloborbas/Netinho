@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { categoriesQuery, productsQuery } from "@/lib/queries";
-import { Home, Search, ShoppingCart, ClipboardList, LogOut, UserRound, Settings, ShieldCheck, Download, Contact, UserPlus, ClipboardCheck, UsersRound } from "lucide-react";
+import { Home, Search, BookOpen, ClipboardList, LogOut, UserRound, Settings, ShieldCheck, Download, Contact, UserPlus, ClipboardCheck, UsersRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -81,7 +81,7 @@ export function PublicFooter() {
   };
   const links = [
     { to: "/" as const, label: "Início", icon: Home },
-    { to: "/catalogo" as const, label: "Fazer Pedido", icon: ShoppingCart },
+    { to: "/catalogo" as const, label: "Catálogo", icon: BookOpen },
     { to: "/representantes-mapa" as const, label: "Representantes", icon: UsersRound },
   ];
   async function logout() {
@@ -117,7 +117,7 @@ export function PublicFooter() {
       {links.map(({to,label,icon:Icon}) => {
         const disabled = false;
         const current = pathname === to;
-        return <Link key={label} to={to} preload="intent" onClick={() => { clickSound(); if (label === "Fazer Pedido") prepareCatalog(); }} aria-current={current ? "page" : undefined} className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold transition-colors sm:text-[13px] ${disabled ? "!text-muted-foreground" : "hover:bg-navy-soft/40"}`}>
+        return <Link key={label} to={to} preload="intent" onClick={() => { clickSound(); if (to === "/catalogo") prepareCatalog(); }} aria-current={current ? "page" : undefined} className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold transition-colors sm:text-[13px] ${disabled ? "!text-muted-foreground" : "hover:bg-navy-soft/40"}`}>
           <Icon size={HOME_ICON_SIZE} strokeWidth={HOME_ICON_STROKE} absoluteStrokeWidth aria-hidden="true" className={disabled ? "text-muted-foreground" : "text-gold"} />{label}
           {current && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-8 -translate-x-1/2 rounded-full bg-gold"/>}
         </Link>;
