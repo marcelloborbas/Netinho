@@ -7282,8 +7282,8 @@ body:has(.catalog-showcase) .catalog-showcase {
   box-shadow: none !important;
 }
 .catalog-showcase .catalog-product-card--glossy .catalog-card-brand-logos img.catalog-card-fco-original-logo {
-  width: clamp(38px, 10vw, 46px) !important;
-  max-width: 46px !important;
+  width: clamp(46px, 12vw, 56px) !important;
+  max-width: 56px !important;
   max-height: 34px !important;
   height: auto !important;
   object-fit: contain !important;
@@ -7335,8 +7335,8 @@ body:has(.catalog-showcase) .catalog-showcase {
     height: 42px !important;
   }
   .catalog-showcase .catalog-product-card--glossy .catalog-card-brand-logos img.catalog-card-fco-original-logo {
-    width: 38px !important;
-    max-width: 38px !important;
+    width: 46px !important;
+    max-width: 46px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
