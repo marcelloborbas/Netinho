@@ -26,6 +26,115 @@ export const Route = createFileRoute("/_authenticated/catalogo")({
 });
 
 type CatalogProduct = Product & { localOnly?: boolean };
+
+// Identificação documental da marca, não homologação de aplicação.
+// Exibir somente referências que continuam cadastradas na própria peça FCO.
+// Origem: revisão fco_cross_references (2026-12-17).
+type IdentifiedReference = { brand: "LuK" | "Sachs"; code: string };
+const identifiedReferences: Record<string, IdentifiedReference[]> = {
+  "FCKE002": [
+    {
+      "brand": "LuK",
+      "code": "621 3066 33"
+    }
+  ],
+  "FCKE007": [
+    {
+      "brand": "LuK",
+      "code": "620310033"
+    }
+  ],
+  "FCKE008": [
+    {
+      "brand": "LuK",
+      "code": "622 3150 33"
+    }
+  ],
+  "FCKE011": [
+    {
+      "brand": "Sachs",
+      "code": "3000 000 782"
+    },
+    {
+      "brand": "LuK",
+      "code": "620 312700"
+    }
+  ],
+  "FCKE012": [
+    {
+      "brand": "LuK",
+      "code": "618216800"
+    }
+  ],
+  "FCKE013": [
+    {
+      "brand": "LuK",
+      "code": "621 3003 00"
+    }
+  ],
+  "FCKE015": [
+    {
+      "brand": "LuK",
+      "code": "620 3106 00"
+    }
+  ],
+  "FCKE026": [
+    {
+      "brand": "Sachs",
+      "code": "3000 000 782"
+    }
+  ],
+  "FCKE035": [
+    {
+      "brand": "LuK",
+      "code": "619 3047 00"
+    }
+  ],
+  "FCKE048": [
+    {
+      "brand": "LuK",
+      "code": "620308600"
+    }
+  ],
+  "FCKE068": [
+    {
+      "brand": "LuK",
+      "code": "624 3445 00"
+    }
+  ],
+  "FCKE081": [
+    {
+      "brand": "LuK",
+      "code": "620 3028 00"
+    }
+  ]
+};
+const compactRef = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const referenceTokens = (product: CatalogProduct) => (product.refs ?? "").split(/[\/;,|·\n]+/).map(ref => ref.trim());
+function getIdentifiedReferences(product: CatalogProduct): IdentifiedReference[] {
+  if ((product.manufacturer ?? "FCO").trim().toUpperCase() !== "FCO") return [];
+  const known = identifiedReferences[compactRef(product.code)] ?? [];
+  const tokens = new Set(referenceTokens(product).map(ref => compactRef(ref)));
+  return known.filter(ref => tokens.has(compactRef(ref.code)));
+}
+function brandReferenceTerm(query: string) {
+  const match = query.trim().match(/^(luk|sachs)(?=$|[\s:.-]|\d)[\s:.-]*(.*)$/i);
+  return match ? { brand: match[1].toLowerCase(), code: compactRef(match[2]) } : null;
+}
+function catalogProductMatches(product: CatalogProduct, query: string) {
+  const brandTerm = brandReferenceTerm(query);
+  if (!brandTerm) return productMatches(product, query);
+  return getIdentifiedReferences(product).some(ref =>
+    ref.brand.toLowerCase() === brandTerm.brand && compactRef(ref.code).includes(brandTerm.code));
+}
+function exactCatalogReference(product: CatalogProduct, query: string) {
+  const brandTerm = brandReferenceTerm(query);
+  if (brandTerm) return !!brandTerm.code && getIdentifiedReferences(product).some(ref =>
+    ref.brand.toLowerCase() === brandTerm.brand && compactRef(ref.code) === brandTerm.code);
+  const key = compactRef(query);
+  return key.length >= 3 && /\d/.test(key) && referenceTokens(product).some(ref => compactRef(ref) === key);
+}
+
 type VehicleBrand = { name: string; pattern: RegExp; slug: string; color: string };
 const vehicleBrands: VehicleBrand[] = [
   { name: "Audi", pattern: /\baudi\b/i, slug: "audi", color: "000000" },
@@ -295,7 +404,7 @@ function Catalog() {
     ];
   }, [products, localFco]);
   const categoryCounts = useMemo(() => {
-    const eligible = combined.filter((p) => p.active !== false && (manufacturer === "all" || (p.manufacturer ?? "FCO") === manufacturer) && productMatches(p, dq));
+    const eligible = combined.filter((p) => p.active !== false && (manufacturer === "all" || (p.manufacturer ?? "FCO") === manufacturer) && catalogProductMatches(p, dq));
     const counts = new Map<string, number>();
     for (const p of eligible) {
       const name = p.categories?.name;
@@ -311,7 +420,7 @@ function Catalog() {
     // Uma única passagem pelos produtos elegíveis, sem repetir filtros para cada marca.
     const counts = new Map<string, number>();
     for (const product of combined) {
-      if (product.active === false || (manufacturer !== "all" && (product.manufacturer ?? "FCO") !== manufacturer) || (category !== "all" && product.categories?.name !== category) || !productMatches(product, dq)) continue;
+      if (product.active === false || (manufacturer !== "all" && (product.manufacturer ?? "FCO") !== manufacturer) || (category !== "all" && product.categories?.name !== category) || !catalogProductMatches(product, dq)) continue;
       const application = product.application ?? "";
       for (const brand of vehicleBrands) {
         if (brand.pattern.test(application)) counts.set(brand.name, (counts.get(brand.name) ?? 0) + 1);
@@ -326,7 +435,7 @@ function Catalog() {
     const modelBrandPattern = vehicleBrands.find(brand => brand.name === modelBrand)?.pattern;
     const counts = new Map<string, number>();
     for (const product of combined) {
-      if (product.active === false || (manufacturer !== "all" && (product.manufacturer ?? "FCO") !== manufacturer) || (category !== "all" && product.categories?.name !== category) || !productMatches(product, dq)) continue;
+      if (product.active === false || (manufacturer !== "all" && (product.manufacturer ?? "FCO") !== manufacturer) || (category !== "all" && product.categories?.name !== category) || !catalogProductMatches(product, dq)) continue;
       const application = product.application ?? "";
       if (!modelBrandPattern?.test(application)) continue;
       for (const model of vehicleModels[modelBrand] ?? []) {
@@ -344,15 +453,16 @@ function Catalog() {
     const term = searchInput.trim();
     if (!term) return [];
     const normalized = term.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
-    const matches = combined.filter((p) => p.active !== false && (productMatches(p, term) || (p.code ?? "").toLocaleLowerCase("pt-BR").startsWith(normalized)));
+    const matches = combined.filter((p) => p.active !== false && (catalogProductMatches(p, term) || (p.code ?? "").toLocaleLowerCase("pt-BR").startsWith(normalized)));
     const rank = (p: CatalogProduct) => {
       const code = (p.code ?? "").toLocaleLowerCase("pt-BR");
       const text = [p.application, p.refs, p.categories?.name, p.search_text].filter(Boolean).join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
       if (code === normalized) return 0;
-      if (code.startsWith(normalized)) return 1;
-      if (code.includes(normalized)) return 2;
-      if (text.startsWith(normalized)) return 3;
-      return 4;
+      if (exactCatalogReference(p, term)) return 1;
+      if (code.startsWith(normalized)) return 2;
+      if (code.includes(normalized)) return 3;
+      if (text.startsWith(normalized)) return 4;
+      return 5;
     };
     return matches.sort((a, b) => rank(a) - rank(b) || a.code.localeCompare(b.code, "pt-BR"));
   }, [combined, searchInput]);
@@ -364,7 +474,7 @@ function Catalog() {
     const orderProductIds = filterMode === "compras" ? new Set(draft.items.map((item) => item.productId)) : null;
     const recentPositions = filterMode === "recentes" ? new Map(recentCodes.map((code, index) => [code, index])) : null;
     const matching = combined.filter((p) =>
-      (manufacturer === "all" || (p.manufacturer ?? "FCO") === manufacturer) && (category === "all" || p.categories?.name === category) && (vehicleBrand === "all" || selectedVehicleBrand?.pattern.test(p.application ?? "")) && (vehicleModel === "all" || mentionsModel(p.application ?? "", vehicleModel)) && productMatches(p, dq));
+      (manufacturer === "all" || (p.manufacturer ?? "FCO") === manufacturer) && (category === "all" || p.categories?.name === category) && (vehicleBrand === "all" || selectedVehicleBrand?.pattern.test(p.application ?? "")) && (vehicleModel === "all" || mentionsModel(p.application ?? "", vehicleModel)) && catalogProductMatches(p, dq));
     const selected = matching.filter((p) => {
       if (filterMode === "recentes") return recentPositions?.has(p.code) === true;
       if (filterMode === "disponiveis") return p.stock > 0;
@@ -625,7 +735,7 @@ function CatalogCard({ p, isFavorite, onToggleFavorite, isCompared, onToggleComp
     </div>}
     <div className="catalog-card-info catalog-card-glossy-content flex min-w-0 flex-col gap-2 px-1 py-0.5">
        <div className="catalog-card-top-actions flex min-w-0 items-start justify-between gap-2">
-         <div className="catalog-card-brand-logos flex min-w-0 flex-1 items-center gap-2"><div className="catalog-card-montadora-logo min-w-0"><VehicleBrandIcons application={p.application} /></div>{brand.trim().toUpperCase() === "FCO" && <div className="flex min-w-0 flex-col items-center gap-1"><img src="/images/brands/FCO_logo_web.webp" alt="FCO Automotive" width={300} height={165} className="catalog-card-fco-original-logo" loading="lazy" decoding="async" /><span className="break-all text-xs font-bold text-[#102a52]">{p.code}</span>{(p.refs ?? "").split(/[\/;·\n]+/).map(ref => ref.trim()).filter(ref => /^LuK\s*[:\-]\s*\S/i.test(ref)).map(ref => <span key={ref} className="flex min-w-0 flex-col items-center text-center text-xs font-bold text-[#102a52]"><span className="rounded bg-[#ffda00] px-2 py-0.5 font-black text-black">LuK</span><span className="break-all">{ref.replace(/^LuK\s*[:\-]\s*/i, "")}</span></span>)}</div>}</div>
+         <div className="catalog-card-brand-logos flex min-w-0 flex-1 items-center gap-2"><div className="catalog-card-montadora-logo min-w-0"><VehicleBrandIcons application={p.application} /></div>{brand.trim().toUpperCase() === "FCO" && <div className="flex min-w-0 flex-col items-center gap-1"><img src="/images/brands/FCO_logo_web.webp" alt="FCO Automotive" width={300} height={165} className="catalog-card-fco-original-logo" loading="lazy" decoding="async" /><span className="break-all text-xs font-bold text-[#102a52]">{p.code}</span>{getIdentifiedReferences(p).map(ref => <span key={ref.brand + ref.code} title="Marca da referência identificada; confirme a aplicação com o fabricante." className="flex min-w-0 flex-col items-center text-center text-xs font-bold text-[#102a52]"><span className={ref.brand === "LuK" ? "rounded bg-[#ffda00] px-2 py-0.5 font-black text-black" : "rounded bg-[#102a52] px-2 py-0.5 font-black text-white"}>{ref.brand}</span><span className="break-all">{ref.code}</span><span className="text-[10px] leading-tight font-medium">Confirme aplicação</span></span>)}</div>}</div>
          <button type="button" disabled={!canSell} aria-label={`Ver ficha técnica da peça ${p.code}`} title="Ficha técnica" aria-expanded={canSell && details} onClick={() => { if (!canSell) return; if (!details) onView(); setDetails(!details); }} className={`catalog-card-icon-button catalog-card-glossy-ficha flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${canSell ? "border-[#102a52] bg-[#102a52] text-white" : "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-400"}`}><ClipboardList size={21} aria-hidden="true" /></button>
        </div>
        <div className="catalog-card-price-area mt-auto min-w-0">
