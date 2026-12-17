@@ -447,16 +447,23 @@ function Catalog() {
   // Primeira marca disponível: usada quando nenhuma marca foi escolhida ainda.
   const firstVehicleBrand = availableVehicleBrands[0]?.name;
 
-  // Pesquisa independente dos filtros anteriores: código, peça, referências e veículo.
-  // Ordenação por relevância, com resultados atualizados a cada caractere.
+  // Busca global por código, referência, peça ou veículo, respeitando o catálogo habilitado.
   const liveResults = useMemo(() => {
     const term = searchInput.trim();
-    if (!term) return [];
-    const normalized = term.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
-    const matches = combined.filter((p) => p.active !== false && (catalogProductMatches(p, term) || (p.code ?? "").toLocaleLowerCase("pt-BR").startsWith(normalized)));
+    if (!term || !/[\p{L}\p{N}]/u.test(term)) return [];
+    const normalized = term.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+    const key = compactRef(term);
+    const eligible = combined.filter((p) => p.active !== false && (manufacturer === "all" || (p.manufacturer ?? "FCO").trim().toUpperCase() === manufacturer));
+    // Um código próprio completo deve devolver a peça exata, não a lista inteira.
+    if (key.length >= 3 && /\d/.test(key) && !brandReferenceTerm(term)) {
+      const exact = eligible.filter(p => compactRef(p.code) === key);
+      if (exact.length) return exact;
+    }
+    const matches = eligible.filter((p) => catalogProductMatches(p, term) ||
+      (normalized.length > 0 && (p.code ?? "").toLocaleLowerCase("pt-BR").startsWith(normalized)));
     const rank = (p: CatalogProduct) => {
       const code = (p.code ?? "").toLocaleLowerCase("pt-BR");
-      const text = [p.application, p.refs, p.categories?.name, p.search_text].filter(Boolean).join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR");
+      const text = [p.application, p.refs, p.categories?.name, p.search_text].filter(Boolean).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
       if (code === normalized) return 0;
       if (exactCatalogReference(p, term)) return 1;
       if (code.startsWith(normalized)) return 2;
@@ -465,7 +472,7 @@ function Catalog() {
       return 5;
     };
     return matches.sort((a, b) => rank(a) - rank(b) || a.code.localeCompare(b.code, "pt-BR"));
-  }, [combined, searchInput]);
+  }, [combined, searchInput, manufacturer]);
   const livePreview = useMemo(() => liveResults.slice(0, 8), [liveResults]);
 
   const list = useMemo(() => {
